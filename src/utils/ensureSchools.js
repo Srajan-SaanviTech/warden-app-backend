@@ -12,6 +12,22 @@ const requiredSchools = [
     schoolId: "SCH002",
     name: "Minority Working Women Hostel Subedar Chatram Road Sheshadripuram Sheshadripuram 560020",
     district: "Bangalore North"
+  },
+
+  {
+    schoolId: "SCH003",
+    name: "Government High School Central",
+    district: "District B"
+  },
+  {
+    schoolId: "SCH004",
+    name: "Government Primary School East",
+    district: "District B"
+  },
+  {
+    schoolId: "SCH005",
+    name: "Government Secondary School West",
+    district: "District C"
   }
 ];
 
@@ -23,16 +39,16 @@ export const ensureRequiredSchools = async () => {
   try {
     let createdCount = 0;
     let skippedCount = 0;
-    
+
     for (const schoolData of requiredSchools) {
       try {
         const existingSchool = await School.findOne({ schoolId: schoolData.schoolId });
-        
+
         if (existingSchool) {
           skippedCount++;
         } else {
           await School.create(schoolData);
-          
+
           console.log(`✅ Created required school: ${schoolData.name} (${schoolData.schoolId})`);
           createdCount++;
         }
@@ -40,7 +56,7 @@ export const ensureRequiredSchools = async () => {
         console.error(`❌ Error ensuring school ${schoolData.schoolId}:`, error.message);
       }
     }
-    
+
     if (createdCount > 0) {
       console.log(`📊 Required schools check: ${createdCount} created, ${skippedCount} already exist`);
     }
