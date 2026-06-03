@@ -91,7 +91,11 @@ class TwitterService {
       console.log('Tweet posted successfully:', tweet.data.id);
       return tweet.data;
     } catch (error) {
-      console.error('Error posting tweet:', error.message);
+      if (error.message && error.message.includes('402')) {
+        console.error('Error posting tweet: X (Twitter) API Monthly limit reached (1,500 tweets/month Free tier) or billing/payment required on your X Developer Account.');
+      } else {
+        console.error('Error posting tweet:', error.message);
+      }
       throw error;
     }
   }
@@ -135,7 +139,11 @@ class TwitterService {
       console.log('Warden photo posted to Twitter successfully');
       return result;
     } catch (error) {
-      console.error('Error posting warden photo to Twitter:', error.message);
+      if (error.message && error.message.includes('402')) {
+        console.error('Error posting warden photo to Twitter: X (Twitter) API Monthly limit reached (1,500 tweets/month Free tier) or billing/payment required on your X Developer Account.');
+      } else {
+        console.error('Error posting warden photo to Twitter:', error.message);
+      }
       // Don't throw error to avoid breaking the main upload flow
       return null;
     }
@@ -199,7 +207,11 @@ class TwitterService {
             await this.delay(2000); // 2 second delay
           }
         } catch (error) {
-          console.error(`Error posting session ${sessionKey}:`, error.message);
+          if (error.message && error.message.includes('402')) {
+            console.error(`Error posting session ${sessionKey}: X (Twitter) API Monthly limit reached (1,500 tweets/month Free tier) or billing/payment required on your X Developer Account.`);
+          } else {
+            console.error(`Error posting session ${sessionKey}:`, error.message);
+          }
         }
       }
 

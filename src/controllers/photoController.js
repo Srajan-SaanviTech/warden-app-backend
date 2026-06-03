@@ -4,6 +4,7 @@ import School from "../models/School.js";
 import User from "../models/User.js";
 import cloudinary from "../config/cloudinary.js";
 import twitterService from "../utils/twitter.js";
+import fs from "fs";
 
 const findSchoolByIdentifier = async (identifier) => {
   if (!identifier) return null;
@@ -27,6 +28,7 @@ const findSchoolByIdentifier = async (identifier) => {
 
 
 export const uploadPhoto = async (req, res) => {
+  let tempFilePath = null;
   try {
     console.log("Upload request received");
     console.log("File:", req.file);
@@ -37,13 +39,22 @@ export const uploadPhoto = async (req, res) => {
       return res.status(400).json({ message: "No file uploaded" });
     }
 
-    const file = req.file.path;
-    console.log("File path:", file);
+    tempFilePath = req.file.path;
+    console.log("File path:", tempFilePath);
 
-    const result = await cloudinary.uploader.upload(file, {
+    const result = await cloudinary.uploader.upload(tempFilePath, {
       folder: "school-food",
     });
     console.log("Cloudinary upload result:", result);
+
+    // Clean up local temp file as early as possible after successful upload
+    if (tempFilePath && fs.existsSync(tempFilePath)) {
+      fs.unlink(tempFilePath, (err) => {
+        if (err) console.error("Error deleting temp file:", err);
+        else console.log("Temp file deleted successfully:", tempFilePath);
+      });
+      tempFilePath = null;
+    }
 
     // Use schoolId from form data if provided, otherwise fall back to user's schoolId
     const schoolId = req.body.schoolId || req.user.schoolId;
@@ -52,13 +63,23 @@ export const uploadPhoto = async (req, res) => {
       return res.status(400).json({ message: "School ID is required" });
     }
 
-    const photo = await Photo.create({
+    const photoData = {
       schoolId: schoolId,
       mealType: req.body.mealType,
       photoUrl: result.secure_url,
       uploadedBy: req.user.id,
       twitterStatus: "pending",
-    });
+    };
+
+    // If client provided a custom capture timestamp, use it
+    if (req.body.timestamp) {
+      const parsedDate = new Date(req.body.timestamp);
+      if (!isNaN(parsedDate.getTime())) {
+        photoData.timestamp = parsedDate;
+      }
+    }
+
+    const photo = await Photo.create(photoData);
 
     console.log("Photo saved to database:", photo);
 
@@ -128,6 +149,14 @@ export const uploadPhoto = async (req, res) => {
       error: err.message,
       details: process.env.NODE_ENV === 'development' ? err.stack : undefined
     });
+  } finally {
+    // Ensure temp file is cleaned up if it hasn't been already
+    if (tempFilePath && fs.existsSync(tempFilePath)) {
+      fs.unlink(tempFilePath, (err) => {
+        if (err) console.error("Error deleting temp file in finally:", err);
+        else console.log("Temp file cleaned up in finally:", tempFilePath);
+      });
+    }
   }
 };
 

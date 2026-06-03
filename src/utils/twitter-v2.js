@@ -118,7 +118,11 @@ class TwitterServiceV2 {
       console.log('Tweet posted successfully:', tweet.data.id);
       return tweet.data;
     } catch (error) {
-      console.error('Error posting tweet with media:', error.message);
+      if (error.message && error.message.includes('402')) {
+        console.error('Error posting tweet with media: X (Twitter) API Monthly limit reached (1,500 tweets/month Free tier) or billing/payment required on your X Developer Account.');
+      } else {
+        console.error('Error posting tweet with media:', error.message);
+      }
       throw error;
     }
   }
@@ -136,7 +140,11 @@ class TwitterServiceV2 {
       console.log('Text tweet posted successfully:', tweet.data.id);
       return tweet.data;
     } catch (error) {
-      console.error('Error posting text tweet:', error.message);
+      if (error.message && error.message.includes('402')) {
+        console.error('Error posting text tweet: X (Twitter) API Monthly limit reached (1,500 tweets/month Free tier) or billing/payment required on your X Developer Account.');
+      } else {
+        console.error('Error posting text tweet:', error.message);
+      }
       throw error;
     }
   }
@@ -192,7 +200,11 @@ class TwitterServiceV2 {
       return result;
 
     } catch (error) {
-      console.error('Error posting warden photo to Twitter:', error.message);
+      if (error.message && error.message.includes('402')) {
+        console.error('Error posting warden photo to Twitter: X (Twitter) API Monthly limit reached (1,500 tweets/month Free tier) or billing/payment required on your X Developer Account.');
+      } else {
+        console.error('Error posting warden photo to Twitter:', error.message);
+      }
       return null;
     }
   }
