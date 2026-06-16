@@ -11,26 +11,89 @@ const addUsers = async () => {
 
         const users = [
             {
-                name: "Malleshappa",
-                phone: "9611342523",
-                password: "Mallesh@123",
+                name: "Rathnamma",
+                phone: "8904671173",
+                password: "Rathn6ma24",
                 role: "warden",
-                schoolId: "SCH003"
+                schoolId: "SCH006"
             },
             {
-                name: "Bhagyaraj",
-                phone: "9980258771",
-                password: "Bhagyaraj@123",
+                name: "Anilkumar",
+                phone: "944877877",
+                password: "Anil7kr89",
                 role: "warden",
-                schoolId: "SCH004"
+                schoolId: "SCH007"
             },
             {
-                name: "Annapurna M",
-                phone: "9035673530",
-                password: "Annapurna@123",
+                name: "Raghavendra P L",
+                phone: "8105860522",
+                password: "Ragha5pl12",
                 role: "warden",
-                schoolId: "SCH005"
-            }
+                schoolId: "SCH008"
+            },
+            {
+                name: "Nelamma N",
+                phone: "7975893879",
+                password: "Nelam9n56",
+                role: "warden",
+                schoolId: "SCH009"
+            },
+            {
+                name: "Devendra Yalwar",
+                phone: "7204708159",
+                password: "Deven3yw78",
+                role: "warden",
+                schoolId: "SCH010"
+            },
+            {
+                name: "Shruthi T M",
+                phone: "9110834655",
+                password: "Shrut4tm34",
+                role: "warden",
+                schoolId: "SCH011"
+            },
+            {
+                name: "Poornima",
+                phone: "8197801357",
+                password: "Poorn8ma67",
+                role: "warden",
+                schoolId: "SCH012"
+            },
+            {
+                name: "Gajendra H K",
+                phone: "7019922920",
+                password: "Gajen2hk45",
+                role: "warden",
+                schoolId: "SCH013"
+            },
+            {
+                name: "Shwetha S",
+                phone: "7411971061",
+                password: "Shwet6s90",
+                role: "warden",
+                schoolId: "SCH014"
+            },
+            {
+                name: "Shruthi B R",
+                phone: "7353423391",
+                password: "Shrut1br23",
+                role: "warden",
+                schoolId: "SCH015"
+            },
+            {
+                name: "Geetha C R",
+                phone: "9741053370",
+                password: "Geeth7cr56",
+                role: "warden",
+                schoolId: "SCH016"
+            },
+            {
+                name: "Usha A S",
+                phone: "8660331315",
+                password: "Ushaa3s78",
+                role: "warden",
+                schoolId: "SCH017"
+            },
         ];
 
         console.log("Adding users to database...\n");

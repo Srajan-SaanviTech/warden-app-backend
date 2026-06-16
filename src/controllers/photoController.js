@@ -44,6 +44,7 @@ export const uploadPhoto = async (req, res) => {
 
     const result = await cloudinary.uploader.upload(tempFilePath, {
       folder: "school-food",
+      resource_type: "auto",
     });
     console.log("Cloudinary upload result:", result);
 
