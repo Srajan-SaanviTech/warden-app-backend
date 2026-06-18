@@ -19,7 +19,7 @@ const addUsers = async () => {
             },
             {
                 name: "Anilkumar",
-                phone: "944877877",
+                phone: "9448777877",
                 password: "Anil7kr89",
                 role: "warden",
                 schoolId: "SCH007"
