@@ -94,6 +94,27 @@ const addUsers = async () => {
                 role: "warden",
                 schoolId: "SCH017"
             },
+            {
+                name: "Channakeshava",
+                phone: "9611787204",
+                password: "Chann1va23",
+                role: "warden",
+                schoolId: "SCH018"
+            },
+            {
+                name: "Manjunath",
+                phone: "9535813936",
+                password: "Manju2th45",
+                role: "warden",
+                schoolId: "SCH019"
+            },
+            {
+                name: "Shivu",
+                phone: "9844342339",
+                password: "Shivu3vu67",
+                role: "warden",
+                schoolId: "SCH020"
+            },
         ];
 
         console.log("Adding users to database...\n");

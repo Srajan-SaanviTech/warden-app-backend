@@ -173,6 +173,24 @@ const schools = [
     licenseNumber: "MWD-WWH-SOUTH",
     name: "Minority working Women Hostel ,No.117/9, Peenya 2nd Stage, Rajgopal Nagar, 1st main Road, Peenya, Bangalore",
     district: "SOUTH"
+  },
+  {
+    schoolId: "SCH018",
+    licenseNumber: "SCH018",
+    name: "Minority Morarji Desai Residential School, Periyapatna",
+    district: "Mysuru"
+  },
+  {
+    schoolId: "SCH019",
+    licenseNumber: "SCH019",
+    name: "Dr. APJ Abdul Kalam Residential School, Doddakanya",
+    district: "Mysuru"
+  },
+  {
+    schoolId: "SCH020",
+    licenseNumber: "SCH020",
+    name: "Minority Morarji Desai Residential School, T Narasipura",
+    district: "Mysuru"
   }
 ];
 

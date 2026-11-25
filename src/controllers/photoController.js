@@ -2,7 +2,7 @@ import mongoose from "mongoose";
 import Photo from "../models/Photo.js";
 import School from "../models/School.js";
 import User from "../models/User.js";
-import cloudinary from "../config/cloudinary.js";
+import { uploadToS3, convertCloudinaryToS3Url } from "../config/s3.js";
 import twitterService from "../utils/twitter.js";
 import fs from "fs";
 
@@ -42,11 +42,12 @@ export const uploadPhoto = async (req, res) => {
     tempFilePath = req.file.path;
     console.log("File path:", tempFilePath);
 
-    const result = await cloudinary.uploader.upload(tempFilePath, {
-      folder: "school-food",
-      resource_type: "auto",
-    });
-    console.log("Cloudinary upload result:", result);
+    const fileBuffer = fs.readFileSync(tempFilePath);
+    const filename = req.file.filename || `${Date.now()}-${req.file.originalname}`;
+    const s3Key = `school-food/${filename}`;
+
+    const uploadedPhotoUrl = await uploadToS3(fileBuffer, s3Key, req.file.mimetype);
+    console.log("S3 upload result URL:", uploadedPhotoUrl);
 
     // Clean up local temp file as early as possible after successful upload
     if (tempFilePath && fs.existsSync(tempFilePath)) {
@@ -59,7 +60,7 @@ export const uploadPhoto = async (req, res) => {
 
     // Use schoolId from form data if provided, otherwise fall back to user's schoolId
     const schoolId = req.body.schoolId || req.user.schoolId;
-    
+
     if (!schoolId) {
       return res.status(400).json({ message: "School ID is required" });
     }
@@ -67,7 +68,7 @@ export const uploadPhoto = async (req, res) => {
     const photoData = {
       schoolId: schoolId,
       mealType: req.body.mealType,
-      photoUrl: result.secure_url,
+      photoUrl: uploadedPhotoUrl,
       uploadedBy: req.user.id,
       twitterStatus: "pending",
     };
@@ -93,7 +94,7 @@ export const uploadPhoto = async (req, res) => {
         const webPortalPayload = {
           schoolId: schoolId,
           mealType: req.body.mealType,
-          photoUrl: result.secure_url,
+          photoUrl: uploadedPhotoUrl,
           uploadedBy: req.user.id,
           filename: req.file.filename,
           originalName: req.file.originalname,
@@ -145,8 +146,8 @@ export const uploadPhoto = async (req, res) => {
     res.json({ success: true, photo });
   } catch (err) {
     console.error("Upload error:", err);
-    res.status(500).json({ 
-      message: "Upload failed", 
+    res.status(500).json({
+      message: "Upload failed",
       error: err.message,
       details: process.env.NODE_ENV === 'development' ? err.stack : undefined
     });
@@ -164,7 +165,14 @@ export const uploadPhoto = async (req, res) => {
 export const getPhotosBySchool = async (req, res) => {
   const photos = await Photo.find({ schoolId: req.params.schoolId })
     .sort({ timestamp: -1 });
-  res.json(photos);
+  const formattedPhotos = photos.map(p => {
+    const doc = p.toObject();
+    return {
+      ...doc,
+      photoUrl: convertCloudinaryToS3Url(doc.photoUrl)
+    };
+  });
+  res.json(formattedPhotos);
 };
 
 const buildTwitterPhotoPayload = (photo, schoolName, wardenName) => ({
@@ -172,7 +180,7 @@ const buildTwitterPhotoPayload = (photo, schoolName, wardenName) => ({
   schoolId: photo.schoolId,
   schoolName,
   mealType: photo.mealType,
-  photoUrl: photo.photoUrl,
+  photoUrl: convertCloudinaryToS3Url(photo.photoUrl),
   timestamp: photo.timestamp,
   wardenName,
 });
@@ -183,7 +191,7 @@ const handleTwitterPosting = async ({ photo, schoolId, mealType, userId }) => {
       console.log("Twitter posting skipped - twitter service unavailable");
       await Photo.findByIdAndUpdate(photo._id, {
         twitterStatus: "skipped",
-      }).catch(() => {});
+      }).catch(() => { });
       return;
     }
 
@@ -199,8 +207,7 @@ const handleTwitterPosting = async ({ photo, schoolId, mealType, userId }) => {
       const missingReasons = [];
       if (!school) {
         missingReasons.push(
-          `school not found (tried identifiers: ${
-            schoolIdentifiers.join(", ") || "none"
+          `school not found (tried identifiers: ${schoolIdentifiers.join(", ") || "none"
           })`
         );
       }
@@ -211,7 +218,7 @@ const handleTwitterPosting = async ({ photo, schoolId, mealType, userId }) => {
       );
       await Photo.findByIdAndUpdate(photo._id, {
         twitterStatus: "skipped",
-      }).catch(() => {});
+      }).catch(() => { });
       return;
     }
 
