@@ -1,22 +1,7 @@
-import { createRequire } from 'module';
+import { S3Client, PutObjectCommand, DeleteObjectCommand } from '@aws-sdk/client-s3';
 import dotenv from 'dotenv';
-import path from 'path';
-import { fileURLToPath } from 'url';
 
 dotenv.config();
-
-const require = createRequire(import.meta.url);
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
-
-let S3Client, PutObjectCommand, DeleteObjectCommand;
-
-try {
-  ({ S3Client, PutObjectCommand, DeleteObjectCommand } = require('@aws-sdk/client-s3'));
-} catch (e) {
-  const altPath = path.resolve(__dirname, '../../../kafoodaulityapp/node_modules/@aws-sdk/client-s3');
-  ({ S3Client, PutObjectCommand, DeleteObjectCommand } = require(altPath));
-}
 
 const region = process.env.AWS_REGION || 'ap-south-1';
 const BUCKET_NAME = process.env.AWS_S3_BUCKET_NAME || 'ftp-bucket-ka';
